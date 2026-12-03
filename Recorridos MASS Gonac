@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0f2a4a">
+<title>Recorridos MASS</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{--navy:#0f2a4a;--blue:#1d4ed8;--green:#16a34a;--red:#c62828;--yel:#f5b700;--bg:#eef1f5;--ink:#16202c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Roboto,system-ui,sans-serif}
+main{max-width:720px;margin:0 auto;padding:14px 14px 40px}
+h2{margin:.6em 0 .3em;font-size:1.35rem}h3{margin:1em 0 .4em;font-size:1.05rem}
+.cover{background:var(--navy);color:#fff;padding:34px 18px 28px;text-align:center;border-bottom:10px solid;border-image:repeating-linear-gradient(135deg,var(--yel) 0 14px,var(--navy) 14px 28px) 10}
+.cover h1{font-size:1.7rem;line-height:1.2;margin:.5em auto .3em;max-width:520px}
+.cover p{margin:0 0 20px;opacity:.8}
+.badge{display:inline-block;background:var(--green);font-weight:800;letter-spacing:.08em;padding:6px 14px;border-radius:6px}
+.card{background:#fff;border-radius:10px;padding:12px 14px;margin:10px 0;border:1px solid #d5dbe3}
+label{display:block;font-size:.85rem;font-weight:600;color:#44566c;margin:8px 0 0}
+input:not([type=checkbox]),textarea{display:block;width:100%;margin-top:3px;padding:10px;font:inherit;border:1.5px solid #b8c3d1;border-radius:8px;background:#fff}
+input:focus,textarea:focus{outline:3px solid #93b4ff;border-color:var(--blue)}
+button{font:inherit;cursor:pointer}
+.btn{display:block;width:100%;margin:10px 0;padding:14px;border:0;border-radius:10px;background:var(--blue);color:#fff;font-weight:700}
+.btn.big{max-width:360px;margin:0 auto;background:var(--yel);color:var(--navy);font-size:1.1rem}
+.btn.sect{background:var(--navy);text-align:left;font-size:1.1rem}.btn.sect small{display:block;font-weight:400;opacity:.8}
+.bt2{margin:8px 6px 0 0;padding:9px 12px;border:2px solid var(--blue);background:none;color:var(--blue);border-radius:8px;font-weight:600}
+.lnk{background:none;border:0;color:var(--red);padding:8px 4px;font-weight:600}
+.top .lnk{color:var(--blue)}
+.row{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.yn{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.yn button{flex:1;min-width:100px;padding:11px;border:2px solid #9aa9bb;background:#fff;border-radius:8px;font-weight:700;color:#44566c}
+.yn button.ok{background:var(--green);border-color:var(--green);color:#fff}
+.yn button.no{background:var(--red);border-color:var(--red);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.full{grid-column:1/-1;margin-bottom:0}
+.ar{min-height:56px;padding:8px;border:2px solid var(--blue);background:none;color:var(--blue);border-radius:10px;font-weight:600}
+.ar.done{background:var(--green);border-color:var(--green);color:#fff}
+.ent{border-top:1px dashed #b8c3d1;padding-top:6px;margin-top:8px}.ent:first-of-type{border:0;margin:0}
+.ph img,.thumbs img{display:block;max-width:100%;max-height:170px;border-radius:8px;margin-top:8px}
+.thumbs{display:flex;flex-wrap:wrap;gap:10px}
+.sw{display:flex;gap:10px;align-items:center;font-size:1rem;color:var(--ink)}.sw input{width:22px;height:22px}
+.mut{color:#5d6e82;font-size:.9rem}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<input type="file" id="fi" accept="image/*" capture="environment" hidden>
+<script src="lib/exceljs.min.js"></script>
+<script src="lib/docx.js"></script>
+<script>
+const SEC={
+"Administración":["Sala de capacitación","Oficina Capital Humano","Oficina TI","Oficina Exportaciones","Oficina Fiscal","Cubículos generales:Facturación|Jurídico|Impresora","Oficina Gerencia Jurídico","Oficina Nóminas","Oficina Mercadotecnia","Oficina Crédito y Cobranza","Cocineta"],
+"Operaciones y Producción":["Caseta de vigilancia","Pasillo lockers","Baños Hombres","Baños Mujeres","Comedor general","Pasillo producción","Almacén de botella","Almacén temporal RME","Almacén de tarimas","Materia Prima:Andenes MP|Oficina MP|Pasillo tolva","Almacén de refacciones","Taller de mantenimiento","Jarabes","Línea 1:Tolva preforma|Sopladora L1|Etiquetadora|Encharoladora|Llenadora|Silos","Paletizadora","Almacén Producto Terminado:Estibado L2|Andenes PT|Oficina PT|Mezanine","Línea 2 Sopladoras:Sopladora 1|Sopladora 2|Sopladora 3","Línea 2 Llenadora","Oficinas operaciones:Oficina Líder Calidad|Oficina Coord. MASS|Oficina Analista MASS|Oficina Líder de Planta y Jefatura Producción|Microbiología|Oficina Coord. Calidad|Laboratorio de Calidad|Oficina de Materia Prima|Oficina de Operaciones","Terreno:Almacén temporal RP|Contenedores de basura"]};
+const $=s=>document.querySelector(s),app=$('#app'),fi=$('#fi');
+let R=null,L=[],scr='home',S='',ar='',fp='',tm;
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const now=()=>{const d=new Date(),p=x=>String(x).padStart(2,'0');return `${p(d.getDate())}/${p(d.getMonth()+1)}/${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())}`};
+const get=(o,p)=>p.split('.').reduce((a,k)=>a?.[k],o);
+const set=(o,p,v)=>{const a=p.split('.'),l=a.pop();(a.length?get(o,a.join('.')):o)[l]=v};
+const A=()=>R.a[S+'|'+ar];
+const blank=()=>({actos:[{}],cond:[{}],oyl:{},epp:{},com:'',comOn:false,anex:[]});
+/* almacenamiento local (IndexedDB) */
+const db=new Promise(r=>{const q=indexedDB.open('mass',1);q.onupgradeneeded=()=>q.result.createObjectStore('r',{keyPath:'n'});q.onsuccess=()=>r(q.result)});
+const tx=async(m,f)=>{const d=await db;return new Promise((res,rej)=>{const t=d.transaction('r',m);const q=f(t.objectStore('r'));t.oncomplete=()=>res(q.result);t.onerror=rej})};
+const flush=async()=>{if(R&&R.n){await tx('readwrite',s=>s.put(R));const i=L.findIndex(r=>r.n==R.n);i<0?L.unshift(R):L[i]=R}};
+const save=()=>{clearTimeout(tm);tm=setTimeout(flush,250)};
+/* componentes */
+const F=(p,l,v,t)=>t?`<label>${l}<textarea data-p="${p}" rows="2">${esc(v)}</textarea></label>`:`<label>${l}<input data-p="${p}" value="${esc(v)}"></label>`;
+const photo=(p,o)=>`<div class="ph">${o?`<img src="${o.d}" alt="Foto">`:''}<button class="bt2" data-a="ph" data-v="${p}">📷 ${o?'Cambiar foto':'Tomar fotografía'}</button>${o?`<button class="lnk" data-a="rm" data-v="${p}">Quitar</button>`:''}</div>`;
+const finding=(p,e)=>F(p+'.q','Quién',e.q)+F(p+'.d','Dónde',e.d)+F(p+'.c','Cómo',e.c,1)+F(p+'.a','Acción correctiva',e.a,1)+photo(p+'.p',e.p);
+const yn=(p,v)=>`<div class="yn"><button data-a="yn" data-v="${p}=SI" class="${v=='SI'?'ok':''}">SÍ cumple</button><button data-a="yn" data-v="${p}=NO" class="${v=='NO'?'no':''}">NO cumple</button></div>`;
+const list=(k,a,t)=>`<section class="card"><h3>${t}</h3>${a[k].map((e,i)=>`<div class="ent">${a[k].length>1?`<b>Registro ${i+1}</b>`:''}${finding(k+'.'+i,e)}${a[k].length>1?`<button class="lnk" data-a="del" data-v="${k}.${i}">Eliminar registro</button>`:''}</div>`).join('')}<button class="bt2" data-a="add" data-v="${k}">+ Agregar otro registro</button></section>`;
+/* pantallas */
+const vHome=()=>`<header class="cover"><span class="badge">MASS</span><h1>Recorridos de Medio Ambiente, Salud y Seguridad</h1><p>Gonac Monterrey</p><button class="btn big" data-a="new">+ Nuevo recorrido</button></header><main><h2>Recorridos guardados</h2>${L.length?[...L].sort((a,b)=>b.n-a.n).map(r=>`<div class="card"><b>${r.folio}</b> · ${r.fecha}<br>${esc(r.inspector)} · ${r.tipo} · ${Object.keys(r.a).length} áreas<div class="row"><button class="bt2" data-a="edit" data-v="${r.n}">Abrir</button><button class="bt2" data-a="word" data-v="${r.n}">Word</button><button class="bt2" data-a="xls" data-v="${r.n}">Excel</button><button class="lnk" data-a="delr" data-v="${r.n}">Eliminar</button></div></div>`).join(''):'<p class="mut">Todavía no hay recorridos. Toca “Nuevo recorrido” para empezar.</p>'}</main>`;
+const vSetup=()=>`<main><h2>Nuevo recorrido</h2><div class="card"><label>Fecha y hora<input value="${R.fecha}" readonly></label><label>Quién realiza el recorrido<input data-r="inspector" value="${esc(R.inspector)}"></label><label>Tipo de recorrido</label><div class="yn">${['Programado','Al azar','Seguimiento'].map(t=>`<button class="${R.tipo==t?'ok':''}" data-a="tipo" data-v="${t}">${t}</button>`).join('')}</div></div><button class="btn" data-a="cont">Continuar</button><button class="lnk" data-a="home">Cancelar</button></main>`;
+const cnt=s=>Object.keys(R.a).filter(k=>k.startsWith(s+'|')).length;
+const vSec=()=>`<main><div class="top"><button class="lnk" data-a="home">‹ Inicio</button></div><h2>${R.folio}</h2><p class="mut">${R.fecha} · ${esc(R.inspector)} · ${R.tipo}</p><p>¿Qué sección vas a revisar?</p>${Object.keys(SEC).map(s=>`<button class="btn sect" data-a="secsel" data-v="${s}">${s}<small>${cnt(s)} áreas revisadas</small></button>`).join('')}<h3>Reporte</h3><p class="mut">Todo se guarda solo. Puedes descargar el reporte aunque no hayas revisado todas las áreas.</p><div class="row"><button class="btn" data-a="word" data-v="${R.n}">Descargar Word</button><button class="btn" data-a="xls" data-v="${R.n}">Descargar Excel</button></div></main>`;
+const vAreas=()=>`<main><div class="top"><button class="lnk" data-a="secs">‹ Secciones</button></div><h2>${S}</h2><div class="grid">${SEC[S].map(x=>{const[g,s]=x.split(':');const b=(l,k)=>`<button class="ar${R.a[S+'|'+k]?' done':''}" data-a="open" data-v="${esc(k)}">${esc(l)}</button>`;return s?`<h3 class="full">${g}</h3>`+s.split('|').map(y=>b(y,g+' › '+y)).join(''):b(g,g)}).join('')}</div></main>`;
+const vForm=()=>{const a=A();return `<main><div class="top"><button class="lnk" data-a="areas">‹ Áreas</button></div><h2>${esc(ar)}</h2>`+list('actos',a,'Actos inseguros')+list('cond',a,'Condiciones inseguras')+
+`<section class="card"><h3>Orden y limpieza</h3>${yn('oyl.ok',a.oyl.ok)}${F('oyl.l','Lugar',a.oyl.l)}</section>`+
+`<section class="card"><h3>EPP completo de trabajadores</h3>${yn('epp.ok',a.epp.ok)}${a.epp.ok=='NO'?finding('epp',a.epp):''}</section>`+
+`<section class="card"><label class="sw"><input type="checkbox" data-cm="1" ${a.comOn?'checked':''}> Comentarios extras del área</label>${a.comOn?F('com','Comentarios',a.com,1):''}</section>`+
+`<section class="card"><h3>Fotografías de anexo (opcional)</h3><div class="thumbs">${a.anex.map((o,i)=>`<div><img src="${o.d}" alt="Anexo"><button class="lnk" data-a="del" data-v="anex.${i}">Quitar</button></div>`).join('')}</div><button class="bt2" data-a="ph" data-v="anex">📷 Agregar foto</button></section>`+
+`<button class="btn" data-a="areas">Listo, volver a las áreas</button></main>`};
+const V={home:vHome,setup:vSetup,sec:vSec,areas:vAreas,form:vForm};
+function render(top=1){app.innerHTML=V[scr]();if(top)scrollTo(0,0);sessionStorage.s=JSON.stringify({n:R&&R.n,scr,S,ar})}
+/* acciones */
+const find=v=>L.find(x=>x.n==v);
+const act={
+home(){scr='home';render()},
+new(){R={n:0,fecha:now(),inspector:'',tipo:'',a:{}};scr='setup';render()},
+tipo(v){R.tipo=v;render(0)},
+async cont(){if(!R.inspector.trim()||!R.tipo)return alert('Escribe quién hace el recorrido y elige el tipo.');if(!R.n){R.n=(+localStorage.mass_n||0)+1;localStorage.mass_n=R.n;R.folio='REC-'+String(R.n).padStart(4,'0')}await flush();scr='sec';render()},
+edit(v){R=find(v);scr='sec';render()},
+async delr(v){if(!confirm('¿Eliminar este recorrido? No se puede deshacer.'))return;await tx('readwrite',s=>s.delete(+v));L=L.filter(x=>x.n!=v);render(0)},
+secs(){scr='sec';render()},
+secsel(v){S=v;scr='areas';render()},
+areas(){flush();scr='areas';render()},
+open(v){ar=v;const k=S+'|'+v;R.a[k]=R.a[k]||blank();flush();scr='form';render()},
+yn(v){const[p,x]=v.split('=');set(A(),p,get(A(),p)==x?'':x);flush();render(0)},
+add(v){A()[v].push({});render(0)},
+del(v){const[k,i]=v.split('.');A()[k].splice(+i,1);flush();render(0)},
+rm(v){set(A(),v,null);flush();render(0)},
+ph(v){fp=v;flush();fi.click()},
+word(v){return word(find(v))},xls(v){return xls(find(v))}};
+app.onclick=async e=>{const b=e.target.closest('[data-a]');if(b)await act[b.dataset.a]?.(b.dataset.v)};
+app.oninput=e=>{const t=e.target;if(t.dataset.r)R[t.dataset.r]=t.value;else if(t.dataset.p)set(A(),t.dataset.p,t.value);else return;save()};
+app.onchange=e=>{if(e.target.dataset.cm){A().comOn=e.target.checked;flush();render(0)}};
+const comp=f=>new Promise(r=>{const i=new Image();i.onload=()=>{const k=Math.min(1,1000/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k|0;c.height=i.height*k|0;c.getContext('2d').drawImage(i,0,0,c.width,c.height);r({d:c.toDataURL('image/jpeg',.7),w:c.width,h:c.height})};i.src=URL.createObjectURL(f)});
+fi.onchange=async()=>{const f=fi.files[0];if(!f)return;const o=await comp(f);fi.value='';if(fp=='anex')A().anex.push(o);else set(A(),fp,o);await flush();render(0)};
+/* reportes */
+function rows(r){const out=[],has=e=>e&&(e.q||e.d||e.c||e.a||e.p);for(const k of Object.keys(r.a)){const[s,x]=k.split('|'),a=r.a[k],n=out.length,b={s,ar:x};
+a.actos.filter(has).forEach(e=>out.push({...b,cat:'Actos inseguros',...e}));
+a.cond.filter(has).forEach(e=>out.push({...b,cat:'Condiciones inseguras',...e}));
+if(a.oyl.ok||a.oyl.l)out.push({...b,cat:'Orden y limpieza',ok:a.oyl.ok,d:a.oyl.l});
+if(a.epp.ok||has(a.epp))out.push({...b,cat:'EPP completo de trabajadores',...a.epp});
+if(a.comOn&&a.com)out.push({...b,cat:'Comentarios extras',m:a.com});
+a.anex.forEach(p=>out.push({...b,cat:'Anexo fotográfico',p}));
+if(out.length==n)out.push({...b,cat:'Área revisada, sin registros'})}return out}
+const dl=(b,n)=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9e3)};
+async function xls(r){const W=new ExcelJS.Workbook(),ws=W.addWorksheet('Recorrido MASS');
+[['Fecha',r.fecha],['Folio',r.folio],['Realizó el recorrido',r.inspector],['Tipo de recorrido',r.tipo]].forEach(x=>ws.addRow(x).getCell(1).font={bold:true});
+ws.addRow([]);const h=ws.addRow(['Sección','Área','Categoría','Cumple','Quién','Dónde','Cómo','Acción correctiva / Comentario','Foto']);
+h.eachCell(c=>{c.font={bold:true,color:{argb:'FFFFFFFF'}};c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF1D4ED8'}}});
+[16,28,26,12,20,26,30,34,26].forEach((w,i)=>ws.getColumn(i+1).width=w);
+for(const x of rows(r)){const w=ws.addRow([x.s,x.ar,x.cat,x.ok?(x.ok=='SI'?'SÍ':'NO'):'',x.q||'',x.d||'',x.c||'',x.a||x.m||'']);w.alignment={wrapText:true,vertical:'top'};
+if(x.p){w.height=100;let wd=150,hh=Math.round(wd*x.p.h/x.p.w);if(hh>125){hh=125;wd=Math.round(hh*x.p.w/x.p.h)}ws.addImage(W.addImage({base64:x.p.d,extension:'jpeg'}),{tl:{col:8.05,row:w.number-1+.05},ext:{width:wd,height:hh}})}}
+dl(new Blob([await W.xlsx.writeBuffer()],{type:'application/octet-stream'}),r.folio+'.xlsx')}
+async function word(r){const D=docx,t=(s,o={})=>new D.Paragraph({children:[new D.TextRun({text:s,...o})],spacing:{after:80}}),H=(s,l)=>new D.Paragraph({text:s,heading:l});
+const ch=[H('Recorridos de Medio Ambiente, Salud y Seguridad',D.HeadingLevel.HEADING_1),t('Fecha: '+r.fecha),t('Folio: '+r.folio),t('Realizó el recorrido: '+r.inspector),t('Tipo de recorrido: '+r.tipo)];let last='';
+for(const x of rows(r)){const k=x.s+' — '+x.ar;if(k!=last){ch.push(H(k,D.HeadingLevel.HEADING_2));last=k}
+ch.push(t(x.cat+(x.ok?': '+(x.ok=='SI'?'SÍ cumple':'NO cumple'):''),{bold:true}));
+[['Quién',x.q],['Dónde / Lugar',x.d],['Cómo',x.c],['Acción correctiva',x.a],['Comentarios',x.m]].forEach(([l,v])=>v&&ch.push(t(l+': '+v)));
+if(x.p)ch.push(new D.Paragraph({children:[new D.ImageRun({type:'jpg',data:Uint8Array.from(atob(x.p.d.split(',')[1]),c=>c.charCodeAt(0)),transformation:{width:260,height:Math.round(260*x.p.h/x.p.w)}})]}))}
+dl(await D.Packer.toBlob(new D.Document({sections:[{children:ch}]})),r.folio+'.docx')}
+/* inicio */
+(async()=>{L=await tx('readonly',s=>s.getAll());const s=JSON.parse(sessionStorage.s||'null');
+if(s?.n){R=L.find(r=>r.n==s.n);if(R){scr=s.scr;S=s.S;ar=s.ar;if(scr=='form'&&!A())scr='sec'}}
+if(!R)scr='home';render(0)})();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
+
+# Recorridos de Medio Ambiente, Salud y Seguridad
+
+App web instalable (PWA) para Android. Funciona sin internet una vez abierta la primera vez.
+
+## Publicarla gratis en GitHub Pages
+1. Crea una cuenta en github.com y un repositorio nuevo, por ejemplo `recorridos-mass` (público).
+2. Sube TODO el contenido de esta carpeta (index.html, sw.js, manifest.webmanifest, los dos íconos y la carpeta `lib`) con "Add file > Upload files".
+3. En el repositorio: Settings > Pages > Source: "Deploy from a branch" > Branch: `main` / carpeta `/ (root)` > Save.
+4. Espera 1-2 minutos. Tu link será `https://TU-USUARIO.github.io/recorridos-mass/`.
+
+## Instalarla en el celular o tablet
+Abre el link en Chrome > menú ⋮ > "Instalar app" (o "Agregar a la pantalla de inicio").
+
+## Notas
+- Los recorridos y fotos se guardan en el propio dispositivo (no se suben a ningún servidor). Descarga el Word/Excel para tener la evidencia.
+- Los datos son por dispositivo y por navegador; no se comparten entre el celular y la tablet.
+- Si actualizas archivos en GitHub, cierra y vuelve a abrir la app para ver los cambios.
+
+{"name":"Recorridos de Medio Ambiente, Salud y Seguridad","short_name":"Recorridos MASS","start_url":"./","scope":"./","display":"standalone","background_color":"#0f2a4a","theme_color":"#0f2a4a","icons":[{"src":"icon-192.png","sizes":"192x192","type":"image/png","purpose":"any maskable"},{"src":"icon-512.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}]}
+
+const C='mass-v1',F=['./','index.html','manifest.webmanifest','lib/exceljs.min.js','lib/docx.js','icon-192.png','icon-512.png'];
+self.oninstall=e=>e.waitUntil(caches.open(C).then(c=>c.addAll(F)));
+self.onfetch=e=>{if(e.request.method!='GET')return;e.respondWith(fetch(e.request).then(r=>{const k=r.clone();caches.open(C).then(c=>c.put(e.request,k));return r}).catch(()=>caches.match(e.request)))};
